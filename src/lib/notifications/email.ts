@@ -6,8 +6,13 @@ import { Resend } from "resend";
 import type { Grant, AlertRule } from "@/types";
 import { formatBudget, formatDate, getSourceLabel } from "@/lib/utils";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
 const FROM = process.env.FROM_EMAIL ?? "noreply@grantsight.io";
+
+function getResend(): Resend {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) throw new Error("RESEND_API_KEY is not configured");
+  return new Resend(apiKey);
+}
 
 export interface EmailAlertPayload {
   to: string;
@@ -95,6 +100,7 @@ export async function sendGrantAlertEmail(
   `;
 
   try {
+    const resend = getResend();
     const { error } = await resend.emails.send({
       from: FROM,
       to,
